@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Busca - Meu App 2026</title>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        body {
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: #075e54;
+            color: white;
+            padding: 10px 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .header-top {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 10px 15px 10px 35px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        .search-container::before {
+            content: "🔍";
+            position: absolute;
+            left: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* Estilo dos resultados da busca */
+        .resultado-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: background 0.2s;
+            border-left: 5px solid #075e54;
+        }
+
+        .resultado-item:active {
+            background: #e9ecef;
+        }
+
+        nav {
+            background: white;
+            height: 65px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #ddd;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .fab {
+            position: absolute;
+            bottom: 85px;
+            right: 20px;
+            background: #25d366;
+            color: white;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">BUSCAR</div>
+        <div class="search-container">
+            <input type="text" id="inputBusca" placeholder="Ex: Calculadora..." onkeyup="executarBusca()">
+        </div>
+    </header>
+
+    <main id="listaResultados">
+        <p style="text-align: center; color: #888;">Digite o nome de uma ferramenta...</p>
+    </main>
+
+    <button class="fab" onclick="alert('Novo item!')">+</button>
+
+    <nav>
+        <div class="nav-item" onclick="window.location.href='menu.html'">Início</div>
+        <div class="nav-item" onclick="window.location.href='busca.html'" style="color: #075e54; font-weight: bold;">Busca</div>
+        <div class="nav-item" onclick="window.location.href='perfil.html'">Perfil</div>
+    </nav>
+
+    <script>
+        // Banco de dados de arquivos reais na pasta /htmls/
+        const conteudosApp = [
+            { titulo: "Calculadora", link: "calculadora.html" },
+            { titulo: "Relatórios de Vendas", link: "relatorios.html" },
+            { titulo: "Suporte Técnico", link: "suporte.html" },
+            { titulo: "alterar perfil", link: "configurações.html" },
+            { titulo: "busca pessoas", link: "buscarperfil.html" },
+            { titulo: "Comentários", link: "comentarios.html" },
+            { titulo: "foru de imagens", link: "comentarioimagens.html" },
+            // Páginas protegidas (não aparecerão no resultado)
+            { titulo: "Página de Início", link: "menu.html" }, 
+            { titulo: "Configurações", link: "perfil0.html" },
+            { titulo: "Meu Perfil", link: "perfil.html" }
+        ];
+
+        function executarBusca() {
+            const termo = document.getElementById('inputBusca').value.toLowerCase();
+            const container = document.getElementById('listaResultados');
+            
+            // Filtro de segurança para não mostrar o próprio menu ou perfil na busca
+            const paginasOcultas = ['menu.html', 'perfil.html', 'busca.html'];
+
+            container.innerHTML = ""; 
+
+            if (termo.length < 1) {
+                container.innerHTML = '<p style="text-align: center; color: #888;">Digite para buscar conteúdos...</p>';
+                return;
+            }
+
+            const filtrados = conteudosApp.filter(item => 
+                item.titulo.toLowerCase().includes(termo) && 
+                !paginasOcultas.includes(item.link)
+            );
+
+            if (filtrados.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #888;">Nenhum resultado encontrado.</p>';
+            } else {
+                filtrados.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'resultado-item';
+                    div.innerHTML = `<strong>${item.titulo}</strong><br><small style="color:#666">Toque para abrir</small>`;
+                    
+                    // CORREÇÃO: Usando EventListener para garantir o redirecionamento
+                    div.addEventListener('click', function() {
+                        window.location.href = item.link;
+                    });
+                    
+                    container.appendChild(div);
+                });
+            }
+        }
+    </script>
+
+</body>
+</html>

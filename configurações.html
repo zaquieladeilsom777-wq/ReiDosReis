@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - Meu App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { padding: 20px; background: #f4f4f4; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { margin-bottom: 20px; color: #075e54; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #555; }
+        input { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 8px; }
+        .btns { margin-top: 25px; }
+        button { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+        .btn-salvar { background: #075e54; color: white; }
+        .btn-voltar { background: #ccc; color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Editar Perfil</h2>
+    
+    <label>Novo Nome:</label>
+    <input type="text" id="editNome">
+
+    <label>Novo Gmail (@gmail.com):</label>
+    <input type="email" id="editEmail">
+
+    <label>URL da Foto (64x64):</label>
+    <input type="text" id="editFoto" placeholder="https://link-da-imagem.png">
+
+    <div class="btns">
+        <button class="btn-salvar" onclick="salvarAlteracoes()">Salvar Alterações</button>
+        <button class="btn-voltar" onclick="window.location.href='perfil.html'">Voltar</button>
+    </div>
+</div>
+
+<script>
+    // Carrega os dados atuais nos campos
+    const sessao = JSON.parse(localStorage.getItem('sessaoAtiva'));
+
+    if (!sessao) {
+        window.location.href = 'perfil.html';
+    } else {
+        document.getElementById('editNome').value = sessao.nome;
+        document.getElementById('editEmail').value = sessao.email;
+        document.getElementById('editFoto').value = sessao.foto || "";
+    }
+
+    function salvarAlteracoes() {
+        const novoNome = document.getElementById('editNome').value;
+        const novoEmail = document.getElementById('editEmail').value.trim().toLowerCase();
+        const novaFoto = document.getElementById('editFoto').value;
+        const antigoEmail = sessao.email;
+
+        if (!novoNome || !novoEmail.endsWith("@gmail.com")) {
+            alert("Dados inválidos!");
+            return;
+        }
+
+        // Criar objeto atualizado
+        const usuarioAtualizado = {
+            ...sessao,
+            nome: novoNome,
+            email: novoEmail,
+            foto: novaFoto
+        };
+
+        // 1. Remover cadastro antigo se o email mudou
+        if (antigoEmail !== novoEmail) {
+            localStorage.removeItem(antigoEmail);
+        }
+
+        // 2. Salvar novo cadastro e atualizar sessão
+        localStorage.setItem(novoEmail, JSON.stringify(usuarioAtualizado));
+        localStorage.setItem('sessaoAtiva', JSON.stringify(usuarioAtualizado));
+
+        alert("Perfil atualizado com sucesso!");
+        window.location.href = 'perfil.html';
+    }
+</script>
+
+</body>
+</html>

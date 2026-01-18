@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de Usuário</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #ffffff; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        
+        header { background-color: #075e54; color: white; width: 100%; padding: 15px; text-align: center; position: fixed; top: 0; }
+        
+        .container { margin-top: 80px; width: 100%; max-width: 400px; text-align: center; }
+        
+        .foto-perfil { 
+            width: 120px; height: 120px; border-radius: 50%; 
+            object-fit: cover; border: 3px solid #075e54; margin-bottom: 20px;
+        }
+
+        h2 { color: #333; margin-bottom: 5px; }
+        p { color: #666; margin-bottom: 30px; }
+
+        .btn-voltar {
+            padding: 12px 30px; background: #4285f4; color: white;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>PERFIL DO USUÁRIO</header>
+
+    <div class="container">
+        <img id="viewFoto" class="foto-perfil" src="https://cdn-icons-png.flaticon.com">
+        <h2 id="viewNome">Carregando...</h2>
+        <p id="viewEmail"></p>
+        
+        <button class="btn-voltar" onclick="window.history.back()">Voltar para Busca</button>
+    </div>
+
+   <script>
+    window.onload = function() {
+        // 1. Pega o NOME passado na URL (?user=Nome%20Exemplo)
+        const params = new URLSearchParams(window.location.search);
+        const nomeBuscado = params.get('user'); 
+
+        if (nomeBuscado) {
+            let usuarioEncontrado = null;
+            const nomeAlvo = decodeURIComponent(nomeBuscado).trim().toLowerCase();
+
+            // 2. Vasculha o localStorage para encontrar o usuário pelo nome
+            for (let i = 0; i < localStorage.length; i++) {
+                const chave = localStorage.key(i);
+                
+                // Ignora chaves que não sejam e-mails (como 'sessaoAtiva')
+                if (chave.includes("@gmail.com")) {
+                    const dados = JSON.parse(localStorage.getItem(chave));
+                    
+                    // Compara o nome (em minúsculo para evitar erros)
+                    if (dados.nome && dados.nome.trim().toLowerCase() === nomeAlvo) {
+                        usuarioEncontrado = dados;
+                        break; // Para o loop assim que achar
+                    }
+                }
+            }
+
+            // 3. Exibe os dados se encontrar
+            if (usuarioEncontrado) {
+                document.getElementById('viewNome').innerText = usuarioEncontrado.nome;
+                document.getElementById('viewEmail').innerText = usuarioEncontrado.email;
+                
+                // Verifica se a foto é válida ou usa o ícone padrão
+                const fotoPadrao = "https://cdn-icons-png.flaticon.com";
+                document.getElementById('viewFoto').src = (usuarioEncontrado.foto && usuarioEncontrado.foto.length > 30) 
+                    ? usuarioEncontrado.foto 
+                    : fotoPadrao;
+
+            } else {
+                document.getElementById('viewNome').innerText = "Usuário não encontrado";
+                document.getElementById('viewEmail').innerText = "Nome: " + decodeURIComponent(nomeBuscado);
+            }
+        } else {
+            document.getElementById('viewNome').innerText = "Nenhum nome selecionado";
+        }
+    };
+</script>
+
+</body>
+</html>

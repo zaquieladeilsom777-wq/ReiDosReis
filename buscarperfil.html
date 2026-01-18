@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Usuários</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { padding: 20px; background: #f0f2f5; }
+        
+        .search-box {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .lista-usuarios { display: flex; flex-direction: column; gap: 10px; }
+
+        .card-user {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            transition: 0.2s;
+            border: 1px solid #eee;
+        }
+
+        .card-user:hover { background: #f9f9f9; transform: scale(1.01); }
+
+        .foto-busca {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .info-user h4 { font-size: 16px; color: #333; }
+        .info-user p { font-size: 13px; color: #777; }
+
+        .no-results { text-align: center; color: #999; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="search-box">
+        <h2>Buscar Pessoas</h2>
+        <input type="text" id="inputBusca" placeholder="Digite o nome do usuário..." oninput="filtrarUsuarios()">
+    </div>
+
+    <div class="lista-usuarios" id="listaUsuarios">
+        <!-- Os usuários aparecerão aqui -->
+    </div>
+
+    <script>
+        function carregarUsuarios() {
+            const listaDiv = document.getElementById('listaUsuarios');
+            listaDiv.innerHTML = "";
+            let encontrou = false;
+
+            for (let i = 0; i < localStorage.length; i++) {
+                let chave = localStorage.key(i);
+                
+                // Filtra apenas chaves que sejam e-mails (cadastros)
+                if (chave.endsWith("@gmail.com")) {
+                    const user = JSON.parse(localStorage.getItem(chave));
+                    criarCard(user);
+                    encontrou = true;
+                }
+            }
+
+            if (!encontrou) {
+                listaDiv.innerHTML = '<p class="no-results">Nenhum usuário cadastrado ainda.</p>';
+            }
+        }
+
+        function criarCard(user) {
+            const listaDiv = document.getElementById('listaUsuarios');
+            
+            const card = document.createElement('a');
+            card.className = 'card-user';
+            
+            // ALTERAÇÃO AQUI: Redireciona para perfil0.html usando o NOME
+            // encodeURIComponent protege espaços e caracteres especiais na URL
+            card.href = `perfil0.html?user=${encodeURIComponent(user.nome)}`;
+            
+            // Ícone padrão caso a foto seja o link base
+            const fotoUrl = (user.foto && user.foto.length > 30) ? user.foto : "https://cdn-icons-png.flaticon.com";
+
+            card.innerHTML = `
+                <img src="${fotoUrl}" class="foto-busca">
+                <div class="info-user">
+                    <h4>${user.nome}</h4>
+                    <p>Clique para ver o perfil</p>
+                </div>
+            `;
+            
+            listaDiv.appendChild(card);
+        }
+
+        function filtrarUsuarios() {
+            const termo = document.getElementById('inputBusca').value.toLowerCase();
+            const cards = document.querySelectorAll('.card-user');
+
+            cards.forEach(card => {
+                const nome = card.querySelector('h4').innerText.toLowerCase();
+                
+                if (nome.includes(termo)) {
+                    card.style.display = "flex";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        }
+
+        window.onload = carregarUsuarios;
+    </script>
+
+</body>
+</html>

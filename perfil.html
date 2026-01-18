@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meu App 100%</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        body {
+            background-color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: #075e54;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .full-screen-container {
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        input { width: 100%; padding: 15px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+        button { width: 100%; padding: 15px; background: #4285f4; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; font-size: 16px; }
+        
+        .hidden { display: none !important; }
+        
+        .foto-perfil { 
+            width: 64px; height: 64px; border-radius: 50%; 
+            object-fit: cover; border: 2px solid #075e54;
+            margin-bottom: 15px;
+        }
+
+        .btn-deletar {
+            background: none;
+            color: #db4437;
+            border: none;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            width: auto;
+        }
+
+        nav {
+            background: white;
+            height: 65px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #ddd;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item { font-size: 12px; color: #666; text-align: center; cursor: pointer; flex: 1; }
+    </style>
+</head>
+<body>
+
+    <header id="headerTitle">MEU APK 2026</header>
+
+    <main>
+        <div class="full-screen-container">
+            <div id="telaLogin" style="width: 100%;">
+                <h2>Login</h2>
+                <input type="email" id="logEmail" placeholder="Seu Gmail">
+                <input type="password" id="logSenha" placeholder="Senha">
+                <button onclick="entrar()">Entrar</button>
+                <p style="text-align:center; margin-top:20px; color:#4285f4; cursor:pointer;" onclick="irParaCadastro()">Criar conta nova</p>
+            </div>
+
+            <div id="telaCadastro" class="hidden" style="width: 100%;">
+                <h2>Criar Conta</h2>
+                <input type="text" id="cadNome" placeholder="Nome Completo">
+                <input type="email" id="cadEmail" placeholder="exemplo@gmail.com">
+                <input type="password" id="cadSenha" placeholder="Crie uma Senha">
+                <button onclick="registrar()" style="background:#0f9d58;">Cadastrar</button>
+                <p style="text-align:center; margin-top:20px; color:#db4437; cursor:pointer;" onclick="irParaLogin()">Voltar para Login</p>
+            </div>
+
+            <div id="telaPerfil" class="hidden" style="width: 100%; text-align: center;">
+                <img id="imgExibicao" class="foto-perfil" src="https://cdn-icons-png.flaticon.com">
+                <h2 id="nomeUser"></h2>
+                <p id="emailUser" style="color: #666; margin-bottom: 20px;"></p>
+                
+                <label for="changeFoto" style="display:block; padding:12px; background:#eee; border-radius:8px; cursor:pointer; margin-bottom:10px;">
+                      Alterar Foto
+                </label>
+                <input type="file" id="changeFoto" accept="image/*" class="hidden">
+
+                <button onclick="sair()" style="background: #555;">Sair</button>
+                
+                <button class="btn-deletar" onclick="deletarConta()">Deletar conta</button>
+            </div>
+        </div>
+    </main>
+
+    <nav>
+        <div class="nav-item" onclick="window.location.href='menu.html'">Inicio</div>
+        <div class="nav-item" onclick="window.location.href='busca.html'">Busca</div>
+        <div class="nav-item" onclick="window.location.href='perfil.html'">Perfil</div>
+    </nav>
+
+    <script>
+        window.onload = function() {
+            const sessao = localStorage.getItem('sessaoAtiva');
+            if (sessao) mostrarPerfil(JSON.parse(sessao));
+        };
+
+        function irParaCadastro() {
+            document.getElementById('telaLogin').classList.add('hidden');
+            document.getElementById('telaCadastro').classList.remove('hidden');
+        }
+
+        function irParaLogin() {
+            document.getElementById('telaCadastro').classList.add('hidden');
+            document.getElementById('telaLogin').classList.remove('hidden');
+        }
+
+        function registrar() {
+            const nome = document.getElementById('cadNome').value;
+            const email = document.getElementById('cadEmail').value.trim().toLowerCase();
+            const senha = document.getElementById('cadSenha').value;
+
+            if (!nome || !email || !senha) return alert("Preencha tudo!");
+            if (!email.endsWith("@gmail.com")) return alert("Apenas @gmail.com");
+
+            const usuario = { nome, email, senha, foto: "https://cdn-icons-png.flaticon.com" };
+            localStorage.setItem(email, JSON.stringify(usuario));
+            alert("Conta criada!");
+            irParaLogin();
+        }
+
+        function entrar() {
+            const email = document.getElementById('logEmail').value.trim().toLowerCase();
+            const senha = document.getElementById('logSenha').value;
+            const userJSON = localStorage.getItem(email);
+
+            if (userJSON) {
+                const user = JSON.parse(userJSON);
+                if (user.senha === senha) {
+                    localStorage.setItem('sessaoAtiva', JSON.stringify(user));
+                    mostrarPerfil(user);
+                } else { alert("Senha incorreta"); }
+            } else { alert("Usuário não existe"); }
+        }
+
+        function mostrarPerfil(user) {
+            document.getElementById('telaLogin').classList.add('hidden');
+            document.getElementById('telaCadastro').classList.add('hidden');
+            document.getElementById('telaPerfil').classList.remove('hidden');
+            document.getElementById('nomeUser').innerText = user.nome;
+            document.getElementById('emailUser').innerText = user.email;
+            document.getElementById('imgExibicao').src = user.foto;
+        }
+
+        function sair() {
+            localStorage.removeItem('sessaoAtiva');
+            location.reload();
+        }
+
+        function deletarConta() {
+            if (confirm("Tem certeza que deseja deletar sua conta? Todos os seus posts, imagens e dados serão apagados permanentemente.")) {
+                const sessao = JSON.parse(localStorage.getItem('sessaoAtiva'));
+                
+                if (sessao) {
+                    const nomeUsuario = sessao.nome;
+                    const emailUsuario = sessao.email;
+
+                    // Remove todos os comentários e imagens deste usuário
+                    let posts = JSON.parse(localStorage.getItem('db_comentarios') || '[]');
+                    const novosPosts = posts.filter(post => post.nome !== nomeUsuario);
+                    localStorage.setItem('db_comentarios', JSON.stringify(novosPosts));
+
+                    // Remove o cadastro e encerra sessão
+                    localStorage.removeItem(emailUsuario);
+                    localStorage.removeItem('sessaoAtiva');
+
+                    alert("Sua conta e publicações foram removidas.");
+                    location.reload();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

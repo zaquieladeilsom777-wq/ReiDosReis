@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suporte via Gmail - 2026</title>
+  <style>
+    :root {
+      --bg-color: #e0e5ec;
+      --accent-color: #d44638; /* Vermelho característico do Gmail */
+      --text-color: #31344b;
+      --shadow-light: #ffffff;
+      --shadow-dark: #a3b1c6;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .btn-voltar {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 10px;
+      background: var(--bg-color);
+      box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text-color);
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .container-suporte {
+      width: 90%;
+      max-width: 400px;
+      padding: 25px;
+      border-radius: 30px;
+      background: var(--bg-color);
+      box-shadow: 20px 20px 60px var(--shadow-dark), -20px -20px 60px var(--shadow-light);
+    }
+
+    h2 { text-align: center; color: var(--text-color); margin-bottom: 25px; }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 12px;
+      background: var(--bg-color);
+      box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+      color: var(--text-color);
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    textarea { height: 120px; resize: none; }
+
+    .btn-enviar {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent-color);
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 4px 4px 12px var(--shadow-dark);
+      transition: 0.2s;
+    }
+
+    .btn-enviar:active {
+      box-shadow: inset 4px 4px 8px rgba(0,0,0,0.2);
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <a href="menu.html" class="btn-voltar">← Voltar</a>
+
+  <div class="container-suporte">
+    <h2>Suporte via Gmail</h2>
+    
+    <div class="form-simulado">
+      <input type="text" id="nome" placeholder="Seu Nome">
+      <input type="text" id="assunto" placeholder="Assunto do Reporte">
+      <textarea id="mensagem" placeholder="Descreva o problema aqui..."></textarea>
+
+      <button type="button" class="btn-enviar" onclick="abrirGmail()">ABRIR GMAIL</button>
+    </div>
+  </div>
+
+  <script>
+    function abrirGmail() {
+      const emailDestino = "reidosreis910@gmail.com";
+      const nome = document.getElementById('nome').value;
+      const assuntoInput = document.getElementById('assunto').value;
+      const mensagem = document.getElementById('mensagem').value;
+
+      // Monta o assunto e o corpo do e-mail
+      const assunto = encodeURIComponent(`Reporte App 2026: ${assuntoInput}`);
+      const corpo = encodeURIComponent(`Nome: ${nome}\n\nMensagem:\n${mensagem}`);
+
+      // Cria o link mailto
+      const mailtoLink = `mailto:${emailDestino}?subject=${assunto}&body=${corpo}`;
+
+      // Abre o aplicativo de e-mail
+      window.location.href = mailtoLink;
+    }
+  </script>
+
+</body>
+</html>

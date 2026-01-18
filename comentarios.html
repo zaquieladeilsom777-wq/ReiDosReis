@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Comunidade Neumórfica 2026</title>
+    <style>
+        :root {
+            --bg-color: #e0e5ec;
+            --accent-color: #075e54;
+            --text-color: #31344b;
+            --shadow-light: #ffffff;
+            --shadow-dark: #a3b1c6;
+            --danger-color: #ff5f5f;
+            --edit-color: #4285f4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-color); height: 100vh; display: flex; flex-direction: column; overflow: hidden; color: var(--text-color); }
+
+        header {
+            background-color: var(--bg-color);
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+            z-index: 10;
+            color: var(--accent-color);
+        }
+
+        main { flex: 1; overflow-y: auto; padding: 25px; display: flex; flex-direction: column; gap: 20px; }
+
+        .card-neumorfico {
+            background: var(--bg-color);
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 9px 9px 16px var(--shadow-dark), -9px -9px 16px var(--shadow-light);
+            margin-bottom: 10px;
+        }
+
+        .user-info { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .foto-perfil { width: 45px; height: 45px; border-radius: 50%; background: var(--bg-color); box-shadow: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light); object-fit: cover; }
+
+        textarea {
+            width: 100%; padding: 15px; border: none; border-radius: 15px; background: var(--bg-color);
+            box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+            color: var(--text-color); outline: none; resize: none; height: 90px; font-size: 16px;
+        }
+
+        .btn-postar {
+            width: 100%; margin-top: 15px; padding: 12px; border: none; border-radius: 12px; background: var(--bg-color);
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+            color: var(--accent-color); font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+
+        .btn-postar:active { box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light); }
+
+        .comentario-item {
+            background: var(--bg-color); padding: 15px; border-radius: 20px;
+            box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+            margin-bottom: 20px;
+        }
+
+        .comentario-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .autor-box { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+        .comentario-texto { font-size: 14px; margin: 10px 0; line-height: 1.4; }
+
+        .acoes-btn { display: flex; gap: 15px; margin-top: 10px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 10px; }
+        .btn-acao { background: none; border: none; font-size: 11px; font-weight: bold; cursor: pointer; }
+        .btn-edit { color: var(--edit-color); }
+        .btn-del { color: var(--danger-color); }
+
+        nav { background: var(--bg-color); height: 70px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 -5px 10px rgba(163,177,198,0.4); padding-bottom: env(safe-area-inset-bottom); }
+        .nav-item { font-size: 11px; text-align: center; flex: 1; cursor: pointer; color: var(--text-color); }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>COMUNIDADE 2026</header>
+
+    <main>
+        <!-- ÁREA DE POSTAGEM -->
+        <div id="areaPostagem" class="card-neumorfico hidden">
+            <div class="user-info">
+                <img id="minhaFoto" class="foto-perfil" src="">
+                <strong id="meuNome"></strong>
+            </div>
+            <textarea id="inputMensagem" placeholder="O que você está pensando?"></textarea>
+            <button id="btnMain" class="btn-postar" onclick="salvarComentario()">PUBLICAR</button>
+        </div>
+
+        <!-- MENSAGEM PARA NÃO LOGADOS -->
+        <div id="msgLogar" class="card-neumorfico" style="text-align: center; padding: 40px;">
+            <p> Faça login no <strong>Perfil</strong> para comentar na comunidade.</p>
+        </div>
+
+        <!-- LISTA DE COMENTÁRIOS -->
+        <div id="containerComentarios"></div>
+    </main>
+
+    <nav>
+        <div class="nav-item" onclick="window.location.href='menu.html'">Início</div>
+        <div class="nav-item" onclick="window.location.href='busca.html'">Busca</div>
+        <div class="nav-item" onclick="window.location.href='perfil.html'">Perfil</div>
+    </nav>
+
+    <script>
+        let usuario = null;
+        let idEditando = null;
+
+        window.onload = function() {
+            const sessao = localStorage.getItem('sessaoAtiva');
+            if (sessao) {
+                usuario = JSON.parse(sessao);
+                document.getElementById('areaPostagem').classList.remove('hidden');
+                document.getElementById('msgLogar').classList.add('hidden');
+                document.getElementById('minhaFoto').src = usuario.foto || "https://cdn-icons-png.flaticon.com";
+                document.getElementById('meuNome').innerText = usuario.nome;
+            }
+            renderizarComentarios();
+        };
+
+        function salvarComentario() {
+            const texto = document.getElementById('inputMensagem').value;
+            if (!texto.trim()) return alert("Digite algo antes de publicar!");
+
+            let banco = JSON.parse(localStorage.getItem('db_comentarios') || '[]');
+
+            if (idEditando) {
+                // MODO EDIÇÃO
+                banco = banco.map(c => {
+                    if(c.id === idEditando) c.msg = texto;
+                    return c;
+                });
+                idEditando = null;
+                document.getElementById('btnMain').innerText = "PUBLICAR";
+            } else {
+                // MODO NOVO POST
+                const novo = {
+                    id: 'c' + Date.now(),
+                    nome: usuario.nome,
+                    foto: usuario.foto,
+                    email: usuario.email,
+                    msg: texto,
+                    hora: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                };
+                banco.unshift(novo);
+            }
+
+            localStorage.setItem('db_comentarios', JSON.stringify(banco));
+            document.getElementById('inputMensagem').value = "";
+            renderizarComentarios();
+        }
+
+        function renderizarComentarios() {
+            const lista = document.getElementById('containerComentarios');
+            const banco = JSON.parse(localStorage.getItem('db_comentarios') || '[]');
+            lista.innerHTML = "";
+
+            if (banco.length === 0) {
+                lista.innerHTML = "<p style='text-align:center; color:#888; margin-top:20px;'>Nenhum comentário ainda...</p>";
+                return;
+            }
+
+            banco.forEach(item => {
+                const eDono = usuario && usuario.email === item.email;
+                const fotoPadrao = "https://cdn-icons-png.flaticon.com";
+                
+                lista.innerHTML += `
+                    <div class="comentario-item">
+                        <div class="comentario-header">
+                            <div class="autor-box" onclick="window.location.href='perfil0.html?user=${encodeURIComponent(item.nome)}'">
+                                <img src="${item.foto || fotoPadrao}" class="foto-perfil" style="width:30px; height:30px;">
+                                <strong>${item.nome}</strong>
+                            </div>
+                            <span style="font-size:10px; color:#888">${item.hora}</span>
+                        </div>
+                        <div class="comentario-texto">${item.msg}</div>
+                        ${eDono ? `
+                            <div class="acoes-btn">
+                                <button class="btn-acao btn-edit" onclick="prepararEdicao('${item.id}', '${item.msg}')">EDITAR</button>
+                                <button class="btn-acao btn-del" onclick="remover('${item.id}')">APAGAR</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        function prepararEdicao(id, msg) {
+            idEditando = id;
+            document.getElementById('inputMensagem').value = msg;
+            document.getElementById('btnMain').innerText = "SALVAR ALTERAÇÃO";
+            document.getElementById('areaPostagem').scrollIntoView({behavior: "smooth"});
+            document.getElementById('inputMensagem').focus();
+        }
+
+        function remover(id) {
+            if (!confirm("Deseja apagar seu comentário?")) return;
+            let banco = JSON.parse(localStorage.getItem('db_comentarios') || '[]');
+            banco = banco.filter(c => c.id !== id);
+            localStorage.setItem('db_comentarios', JSON.stringify(banco));
+            renderizarComentarios();
+        }
+    </script>
+</body>
+</html>
